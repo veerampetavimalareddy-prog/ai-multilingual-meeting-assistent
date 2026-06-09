@@ -1,0 +1,47 @@
+# Virtual Environment
+
+venv/
+.env/
+
+# Python
+
+**pycache**/
+*.pyc
+*.pyo
+*.pyd
+
+# Streamlit
+
+.streamlit/secrets.toml
+
+# Environment Variables
+
+.env
+
+# SQLite
+
+*.db
+
+# Logs
+
+*.log
+
+# IDE
+
+.vscode/
+.idea/
+
+# OS Files
+
+.DS_Store
+Thumbs.db
+
+# Build
+
+dist/
+build/
+
+# Temporary Files
+
+*.tmp
+*.temp
