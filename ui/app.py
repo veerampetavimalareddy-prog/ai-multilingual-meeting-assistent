@@ -1,9 +1,9 @@
 import streamlit as st
 
-from src.ai.summarizer import generate_summary
-from src.ai.action_items import extract_action_items
+from ai.summarizer import generate_summary
+from ai.action_items import extract_action_items
 
-from src.database.db import (
+from database.db import (
     create_database,
     save_meeting,
     get_meetings
