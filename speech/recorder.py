@@ -1,12 +1,10 @@
+import tempfile
+
 import sounddevice as sd
 from scipy.io.wavfile import write
 
 
-def record_audio(
-    filename="audio.wav",
-    duration=10,
-    sample_rate=44100
-):
+def record_audio(filename=None, duration=10, sample_rate=44100):
     """
     Records audio from microphone and saves it.
 
@@ -19,20 +17,28 @@ def record_audio(
         str: Path to saved audio file
     """
 
-    print("Recording started...")
+    if filename is None:
+        audio_file = tempfile.NamedTemporaryFile(delete=False, suffix=".wav")
+        filename = audio_file.name
+        audio_file.close()
 
-    recording = sd.rec(
-        int(duration * sample_rate),
-        samplerate=sample_rate,
-        channels=1,
-        dtype="int16"
-    )
+    try:
+        devices = sd.query_devices()
+        if not any(device.get("max_input_channels", 0) > 0 for device in devices):
+            raise RuntimeError("No input microphone was found.")
 
-    sd.wait()
-
-    write(filename, sample_rate, recording)
-
-    print("Recording finished.")
+        recording = sd.rec(
+            int(duration * sample_rate),
+            samplerate=sample_rate,
+            channels=1,
+            dtype="int16",
+        )
+        sd.wait()
+        write(filename, sample_rate, recording)
+    except Exception as exc:
+        raise RuntimeError(
+            "Local microphone recording failed. Use the browser recorder or audio upload instead."
+        ) from exc
 
     return filename
 

@@ -126,10 +126,32 @@ def render_transcript_input():
                 st.caption(str(exc))
 
     with record_tab:
-        duration = st.slider("Recording duration", min_value=5, max_value=60, value=10, step=5)
-        st.caption("Microphone recording works on local machines. Hosted Streamlit apps may not provide microphone access to this Python process.")
+        recorded_audio = None
 
-        if st.button("Record and transcribe"):
+        if hasattr(st, "audio_input"):
+            recorded_audio = st.audio_input("Record meeting audio")
+        else:
+            st.info(
+                "Your Streamlit version does not include browser microphone recording. "
+                "Use audio upload, or upgrade Streamlit."
+            )
+
+        if st.button("Transcribe recording", disabled=recorded_audio is None):
+            try:
+                transcribe_audio = get_transcriber()
+                audio_path = save_uploaded_audio(recorded_audio)
+                with st.spinner("Transcribing recording..."):
+                    st.session_state.transcript = transcribe_audio(audio_path).strip()
+                st.success("Recording transcribed.")
+            except Exception as exc:
+                st.error("Could not transcribe recording.")
+                st.caption(str(exc))
+
+        st.divider()
+        duration = st.slider("Local recording duration", min_value=5, max_value=60, value=10, step=5)
+        st.caption("Local recording uses the microphone attached to the Python process.")
+
+        if st.button("Record locally and transcribe"):
             try:
                 record_audio = get_recorder()
                 transcribe_audio = get_transcriber()
