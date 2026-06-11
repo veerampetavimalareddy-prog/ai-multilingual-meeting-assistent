@@ -88,12 +88,40 @@ def save_uploaded_audio(uploaded_file):
 
 
 def render_sidebar():
-    st.sidebar.title("Settings")
-    target_name = st.sidebar.selectbox("Target language", list(LANGUAGE_OPTIONS))
-    st.sidebar.divider()
-    st.sidebar.caption("Run with: streamlit run app.py")
-    return target_name, LANGUAGE_OPTIONS[target_name]
+    st.sidebar.title("⚙️ Settings")
 
+    st.sidebar.markdown("""
+### Translation Settings
+
+Choose the language for transcript translation.
+
+Supported Languages:
+
+- English (Default)
+- Hindi
+- Telugu
+- Tamil
+- Kannada
+- Malayalam
+""")
+
+    target_name = st.sidebar.selectbox(
+        "Target Language",
+        list(LANGUAGE_OPTIONS),
+        index=0
+    )
+
+    st.sidebar.divider()
+
+    st.sidebar.info(
+        f"Selected Language: {target_name}"
+    )
+
+    st.sidebar.caption(
+        "AI Real-Time Multilingual Meeting Assistant"
+    )
+
+    return target_name, LANGUAGE_OPTIONS[target_name]
 
 def render_transcript_input():
     st.subheader("Transcript")
@@ -166,7 +194,16 @@ def render_transcript_input():
 
 
 def render_language_tools(target_language_code):
-    st.subheader("Language")
+    st.subheader("🌍 Language Detection & Translation")
+
+st.info(
+    """
+    Detect the language of the transcript and translate it into the selected language.
+
+    Supported:
+    English, Hindi, Telugu, Tamil, Kannada, Malayalam
+    """
+)
 
     detect_col, translate_col = st.columns(2)
 
@@ -197,9 +234,9 @@ def render_language_tools(target_language_code):
                     translate_text = get_translator()
                     with st.spinner("Translating transcript..."):
                         st.session_state.translated_text = translate_text(
-                            st.session_state.transcript,
-                            target_language_code,
-                        )
+    transcript=st.session_state.transcript,
+    target_language=target_language_name
+)
                 except Exception as exc:
                     st.error("Translation failed.")
                     st.caption(str(exc))
@@ -293,11 +330,45 @@ def main():
     target_language_name, target_language_code = render_sidebar()
     get_meetings, save_meeting = load_database()
 
-    st.title("AI Multilingual Meeting Assistant")
-    st.caption(
-        "Transcribe meetings, detect language, translate transcripts, generate notes, "
-        f"and save meeting history. Current translation target: {target_language_name}."
-    )
+    st.title("🎤 AI Real-Time Multilingual Meeting Assistant")
+
+st.markdown("""
+### About the Application
+
+AI Real-Time Multilingual Meeting Assistant helps participants communicate across language barriers during meetings.
+
+### Features
+
+- 🎙️ Speech-to-Text using Whisper
+- 🌍 Automatic Language Detection
+- 🔄 Translation Support
+- 📝 AI Meeting Summaries
+- ✅ Action Item Extraction
+- 💾 Meeting History Storage
+
+### Supported Languages
+
+- English (Default)
+- Hindi
+- Telugu
+- Tamil
+- Kannada
+- Malayalam
+
+### How It Works
+
+1. Upload or record meeting audio
+2. Convert speech into text
+3. Detect the spoken language
+4. Translate into the selected language
+5. Generate meeting summaries
+6. Extract action items
+7. Save meeting history
+""")
+
+st.success(
+    f"Current Translation Target Language: {target_language_name}"
+)
 
     render_transcript_input()
     st.divider()
@@ -307,6 +378,24 @@ def main():
     st.divider()
     render_history(get_meetings)
 
+
+st.divider()
+
+st.markdown("""
+---
+### AI Real-Time Multilingual Meeting Assistant
+
+Built using:
+
+- Streamlit
+- Whisper
+- Gemini AI
+- SQLite
+- Python
+
+Supports:
+English, Hindi, Telugu, Tamil, Kannada, Malayalam
+""")
 
 if __name__ == "__main__":
     main()
