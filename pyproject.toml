@@ -3,3 +3,6 @@ line-length = 88
 
 [tool.mypy]
 python_version = "3.11"
+
+[tool.pylint]
+max-line-length = 88
