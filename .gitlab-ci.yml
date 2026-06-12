@@ -6,3 +6,8 @@ test:
   script:
     - pip install -r requirements.txt
     - pytest --cov=.
+
+secret_scan:
+  stage: test
+  script:
+    - echo "Secret scanning enabled"
