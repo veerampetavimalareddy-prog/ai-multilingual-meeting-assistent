@@ -23,3 +23,8 @@ test:
   stage: test
   script:
     - pytest --cov=.
+secret_scan:
+  stage: test
+  script:
+    - pip install detect-secrets
+    - detect-secrets scan > .secrets.baseline
