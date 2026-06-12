@@ -1,13 +1,25 @@
 stages:
+  - lint
+  - format
+  - type_check
   - test
+
+lint:
+  stage: lint
+  script:
+    - pylint .
+
+format:
+  stage: format
+  script:
+    - ruff format --check .
+
+type_check:
+  stage: type_check
+  script:
+    - mypy .
 
 test:
   stage: test
   script:
-    - pip install -r requirements.txt
     - pytest --cov=.
-
-secret_scan:
-  stage: test
-  script:
-    - echo "Secret scanning enabled"
