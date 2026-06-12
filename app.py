@@ -2,7 +2,17 @@ from pathlib import Path
 import tempfile
 
 import streamlit as st
+if "transcript" not in st.session_state:
+    st.session_state.transcript = ""
 
+if "translated_text" not in st.session_state:
+    st.session_state.translated_text = ""
+
+if "summary" not in st.session_state:
+    st.session_state.summary = ""
+
+if "action_items" not in st.session_state:
+    st.session_state.action_items = []
 
 LANGUAGE_OPTIONS = {
     "English": "en",
@@ -193,23 +203,24 @@ def render_transcript_input():
                 st.caption(str(exc))
 
 
-def render_language_tools(target_language_code):
+def render_language_tools(
+    target_language_name,
+    target_language_code
+):
     st.subheader("🌍 Language Detection & Translation")
 
-st.info(
+    st.info(
     """
     Detect the language of the transcript and translate it into the selected language.
 
     Supported:
     English, Hindi, Telugu, Tamil, Kannada, Malayalam
     """
-)
-
+    )
     detect_col, translate_col = st.columns(2)
-
     with detect_col:
         if st.button("Detect language"):
-            if not st.session_state.transcript.strip():
+            if not st.session_state.get("transcript", "").strip():
                 st.error("Add a transcript first.")
             else:
                 try:
@@ -227,7 +238,7 @@ st.info(
 
     with translate_col:
         if st.button("Translate transcript"):
-            if not st.session_state.transcript.strip():
+            if not st.session_state.get("transcript", "").strip():
                 st.error("Add a transcript first.")
             else:
                 try:
@@ -332,56 +343,59 @@ def main():
 
     st.title("🎤 AI Real-Time Multilingual Meeting Assistant")
 
-st.markdown("""
-### About the Application
+    st.markdown("""
+    ### About the Application
 
-AI Real-Time Multilingual Meeting Assistant helps participants communicate across language barriers during meetings.
+    AI Real-Time Multilingual Meeting Assistant helps participants communicate across language barriers during meetings.
 
-### Features
+    ### Features
 
-- 🎙️ Speech-to-Text using Whisper
-- 🌍 Automatic Language Detection
-- 🔄 Translation Support
-- 📝 AI Meeting Summaries
-- ✅ Action Item Extraction
-- 💾 Meeting History Storage
+    - 🎙️ Speech-to-Text using Whisper
+    - 🌍 Automatic Language Detection
+    - 🔄 Translation Support
+    - 📝 AI Meeting Summaries
+    - ✅ Action Item Extraction
+    - 💾 Meeting History Storage
 
-### Supported Languages
+    ### Supported Languages
 
-- English (Default)
-- Hindi
-- Telugu
-- Tamil
-- Kannada
-- Malayalam
+    - English (Default)
+    - Hindi
+    - Telugu
+    - Tamil
+    - Kannada
+    - Malayalam
 
-### How It Works
+    ### How It Works
 
-1. Upload or record meeting audio
-2. Convert speech into text
-3. Detect the spoken language
-4. Translate into the selected language
-5. Generate meeting summaries
-6. Extract action items
-7. Save meeting history
-""")
+    1. Upload or record meeting audio
+    2. Convert speech into text
+    3. Detect the spoken language
+    4. Translate into the selected language
+    5. Generate meeting summaries
+    6. Extract action items
+    7. Save meeting history
+    """)
 
-st.success(
-    f"Current Translation Target Language: {target_language_name}"
-)
+    #st.success(
+      #  f"Current Translation Target Language: {target_language_name}"
+    # )
 
     render_transcript_input()
     st.divider()
-    render_language_tools(target_language_code)
+    render_language_tools(
+        target_language_name,
+        target_language_code
+    )
     st.divider()
     render_meeting_notes(save_meeting)
     st.divider()
     render_history(get_meetings)
 
 
-st.divider()
+    st.divider()
 
-st.markdown("""
+    st.markdown("""
 ---
 ### AI Real-Time Multilingual Meeting Assistant
 

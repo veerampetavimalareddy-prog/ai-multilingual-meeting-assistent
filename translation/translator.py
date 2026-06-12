@@ -1,8 +1,11 @@
+from dotenv import load_dotenv
+import os
 import google.generativeai as genai
 
+load_dotenv()
 # Configure Gemini
-genai.configure(api_key="YOUR_GEMINI_API_KEY")
-
+genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
+    
 model = genai.GenerativeModel("gemini-2.5-flash")
 
 
