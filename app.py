@@ -2,6 +2,9 @@ from pathlib import Path
 import tempfile
 
 import streamlit as st
+from utils.i18n import get_text
+from utils.ui import render_language_tools
+
 if "transcript" not in st.session_state:
     st.session_state.transcript = ""
 
@@ -18,19 +21,36 @@ LANGUAGE_OPTIONS = {
     "English": "en",
     "Telugu": "te",
     "Hindi": "hi",
-    "Tamil": "ta",
-    "Kannada": "kn",
-    "Malayalam": "ml",
-}
+    }
 
+DEFAULT_UI_LANGUAGE = "en"
 
 def initialize_state():
+    if "transcript" not in st.session_state:
+        st.session_state.transcript = ""
+
+    if "detected_language" not in st.session_state:
+        st.session_state.detected_language = ""
+
+    if "translated_text" not in st.session_state:
+        st.session_state.translated_text = ""
+
+    if "summary" not in st.session_state:
+        st.session_state.summary = ""
+
+    if "action_items" not in st.session_state:
+        st.session_state.action_items = ""
+
+    if "ui_language" not in st.session_state:
+        st.session_state.ui_language = DEFAULT_UI_LANGUAGE
+
     defaults = {
         "transcript": "",
         "translated_text": "",
         "detected_language": "",
         "summary": "",
         "action_items": "",
+        "ui_language": DEFAULT_UI_LANGUAGE,
     }
 
     for key, value in defaults.items():
@@ -96,182 +116,130 @@ def save_uploaded_audio(uploaded_file):
         audio_file.write(uploaded_file.getbuffer())
         return audio_file.name
 
-
 def render_sidebar():
-    st.sidebar.title("⚙️ Settings")
+    current_ui_language = st.session_state.get("ui_language", DEFAULT_UI_LANGUAGE)
 
-    st.sidebar.markdown("""
-### Translation Settings
+    st.sidebar.subheader(get_text("ui_language", current_ui_language))
 
-Choose the language for transcript translation.
-
-Supported Languages:
-
-- English (Default)
-- Hindi
-- Telugu
-- Tamil
-- Kannada
-- Malayalam
-""")
-
-    target_name = st.sidebar.selectbox(
-        "Target Language",
-        list(LANGUAGE_OPTIONS),
-        index=0
+    ui_language_choice = st.sidebar.selectbox(
+        get_text("select_ui_language", current_ui_language),
+        ["English", "Telugu", "Hindi"],
+        index=["English", "Telugu", "Hindi"].index(
+            next((name for name, code in LANGUAGE_OPTIONS.items() if code == current_ui_language), "English")
+        ),
+        key="language_selector"
     )
 
-    st.sidebar.divider()
+    language_map = {
+        "English": "en",
+        "Telugu": "te",
+        "Hindi": "hi",
+    }
 
-    st.sidebar.info(
-        f"Selected Language: {target_name}"
-    )
+    st.session_state.ui_language = language_map[ui_language_choice]
 
-    st.sidebar.caption(
-        "AI Real-Time Multilingual Meeting Assistant"
-    )
+    st.sidebar.title(get_text("sidebar_title", st.session_state.ui_language))
 
-    return target_name, LANGUAGE_OPTIONS[target_name]
+    return ui_language_choice, language_map[ui_language_choice]
 
-def render_transcript_input():
-    st.subheader("Transcript")
+def render_transcript_input(ui_language):
 
-    input_tab, upload_tab, record_tab = st.tabs(["Text", "Audio upload", "Record"])
+    st.subheader(get_text("transcript", ui_language))
+    input_tab, upload_tab, record_tab = st.tabs([
+        get_text("text_tab", ui_language),
+        get_text("upload_audio", ui_language),
+        get_text("record_audio", ui_language)
+    ])
 
+    # ---------------- TEXT TAB ----------------
     with input_tab:
         st.session_state.transcript = st.text_area(
-            "Meeting transcript",
+            get_text("transcript", ui_language),
             value=st.session_state.transcript,
             height=260,
-            placeholder="Paste the meeting transcript here, or use the audio tabs.",
+            placeholder=get_text("paste_transcript_here", ui_language),
         )
 
+    # ---------------- UPLOAD TAB ----------------
     with upload_tab:
         uploaded_file = st.file_uploader(
-            "Upload meeting audio",
+            get_text("upload_audio", ui_language),
             type=["wav", "mp3", "m4a", "ogg", "flac"],
         )
 
-        if st.button("Transcribe uploaded audio", disabled=uploaded_file is None):
+        if st.button(get_text("transcribe_uploaded_audio", ui_language), disabled=uploaded_file is None):
             try:
                 transcribe_audio = get_transcriber()
                 audio_path = save_uploaded_audio(uploaded_file)
-                with st.spinner("Transcribing audio with Whisper..."):
-                    st.session_state.transcript = transcribe_audio(audio_path).strip()
-                st.success("Audio transcribed.")
-            except Exception as exc:
-                st.error("Could not transcribe uploaded audio.")
-                st.caption(str(exc))
 
+                with st.spinner(get_text("transcribing", ui_language)):
+                    st.session_state.transcript = transcribe_audio(audio_path).strip()
+
+                st.success(get_text("done", ui_language))
+
+            except Exception as exc:
+                st.error(str(exc))
+
+    # ---------------- RECORD TAB ----------------
     with record_tab:
+
         recorded_audio = None
 
         if hasattr(st, "audio_input"):
-            recorded_audio = st.audio_input("Record meeting audio")
+            recorded_audio = st.audio_input(get_text("record_audio", ui_language))
         else:
-            st.info(
-                "Your Streamlit version does not include browser microphone recording. "
-                "Use audio upload, or upgrade Streamlit."
-            )
+            st.info(get_text("upgrade_streamlit_for_recording", ui_language))
 
-        if st.button("Transcribe recording", disabled=recorded_audio is None):
+        if st.button(get_text("transcribe_recording", ui_language), disabled=recorded_audio is None):
             try:
                 transcribe_audio = get_transcriber()
                 audio_path = save_uploaded_audio(recorded_audio)
-                with st.spinner("Transcribing recording..."):
+
+                with st.spinner(get_text("transcribing", ui_language)):
                     st.session_state.transcript = transcribe_audio(audio_path).strip()
-                st.success("Recording transcribed.")
+
+                st.success(get_text("done", ui_language))
+
             except Exception as exc:
-                st.error("Could not transcribe recording.")
-                st.caption(str(exc))
+                st.error(str(exc))
 
-        st.divider()
-        duration = st.slider("Local recording duration", min_value=5, max_value=60, value=10, step=5)
-        st.caption("Local recording uses the microphone attached to the Python process.")
+    # ---------------- LOCAL RECORD ----------------
+    st.divider()
 
-        if st.button("Record locally and transcribe"):
-            try:
-                record_audio = get_recorder()
-                transcribe_audio = get_transcriber()
-                with st.spinner("Recording audio..."):
-                    audio_path = record_audio(duration=duration)
-                with st.spinner("Transcribing recording..."):
-                    st.session_state.transcript = transcribe_audio(audio_path).strip()
-                st.success("Recording transcribed.")
-            except Exception as exc:
-                st.error("Could not record or transcribe audio.")
-                st.caption(str(exc))
-
-
-def render_language_tools(
-    target_language_name,
-    target_language_code
-):
-    st.subheader("🌍 Language Detection & Translation")
-
-    st.info(
-    """
-    Detect the language of the transcript and translate it into the selected language.
-
-    Supported:
-    English, Hindi, Telugu, Tamil, Kannada, Malayalam
-    """
+    duration = st.slider(
+        get_text("local_recording_duration", ui_language),
+        5, 60, 10, 5
     )
-    detect_col, translate_col = st.columns(2)
-    with detect_col:
-        if st.button("Detect language"):
-            if not st.session_state.get("transcript", "").strip():
-                st.error("Add a transcript first.")
-            else:
-                try:
-                    detect_language = get_language_detector()
-                    st.session_state.detected_language = detect_language(st.session_state.transcript)
-                except Exception as exc:
-                    st.error("Language detection failed.")
-                    st.caption(str(exc))
 
-        st.text_input(
-            "Detected language",
-            value=st.session_state.detected_language,
-            disabled=True,
-        )
+    if st.button(get_text("record_locally_and_transcribe", ui_language)):
+        try:
+            record_audio = get_recorder()
+            transcribe_audio = get_transcriber()
 
-    with translate_col:
-        if st.button("Translate transcript"):
-            if not st.session_state.get("transcript", "").strip():
-                st.error("Add a transcript first.")
-            else:
-                try:
-                    translate_text = get_translator()
-                    with st.spinner("Translating transcript..."):
-                        st.session_state.translated_text = translate_text(
-    transcript=st.session_state.transcript,
-    target_language=target_language_name
-)
-                except Exception as exc:
-                    st.error("Translation failed.")
-                    st.caption(str(exc))
+            with st.spinner(get_text("recording", ui_language)):
+                audio_path = record_audio(duration=duration)
 
-        st.text_area(
-            "Translated text",
-            value=st.session_state.translated_text,
-            height=170,
-            disabled=True,
-        )
+            with st.spinner(get_text("transcribing", ui_language)):
+                st.session_state.transcript = transcribe_audio(audio_path).strip()
+
+            st.success(get_text("done", ui_language))
+
+        except Exception as exc:
+            st.error(str(exc))
 
 
-def render_meeting_notes(save_meeting):
-    st.subheader("Meeting Notes")
+def render_meeting_notes(save_meeting, ui_language):
+    st.subheader(get_text("summary", ui_language))
 
-    if st.button("Generate summary and action items", type="primary"):
+    if st.button(get_text("generate_summary_action_items", ui_language), type="primary"):
         if not st.session_state.transcript.strip():
-            st.error("Add a transcript first.")
+            st.error(get_text("add_transcript_first", ui_language))
         else:
             try:
                 generate_summary, extract_action_items = get_ai_functions()
-                with st.spinner("Generating meeting notes with Gemini..."):
-                    st.session_state.summary = generate_summary(st.session_state.transcript)
-                    st.session_state.action_items = extract_action_items(st.session_state.transcript)
+                with st.spinner(get_text("generating_meeting_notes", ui_language)):
+                    st.session_state.summary = generate_summary(st.session_state.transcript, ui_language)
+                    st.session_state.action_items = extract_action_items(st.session_state.transcript, ui_language)
 
                 if save_meeting is not None:
                     save_meeting(
@@ -279,16 +247,16 @@ def render_meeting_notes(save_meeting):
                         st.session_state.summary,
                         st.session_state.action_items,
                     )
-                st.success("Meeting notes generated and saved.")
+                st.success(get_text("meeting_notes_generated_saved", ui_language))
             except Exception as exc:
-                st.error("Could not generate meeting notes.")
+                st.error(get_text("could_not_generate_meeting_notes", ui_language))
                 st.caption(str(exc))
 
     summary_col, actions_col = st.columns(2)
 
     with summary_col:
         st.text_area(
-            "Summary",
+            get_text("summary_label", ui_language),
             value=st.session_state.summary,
             height=220,
             disabled=True,
@@ -296,110 +264,102 @@ def render_meeting_notes(save_meeting):
 
     with actions_col:
         st.text_area(
-            "Action items",
+            get_text("action_items_label", ui_language),
             value=st.session_state.action_items,
             height=220,
             disabled=True,
         )
 
 
-def render_history(get_meetings):
+def render_history(get_meetings, ui_language):
     if get_meetings is None:
         return
 
-    st.subheader("Meeting History")
+    st.subheader(get_text("history", ui_language))
 
     try:
         meetings = get_meetings()
     except Exception as exc:
-        st.error("Could not load meeting history.")
+        st.error(get_text("could_not_load_meeting_history", ui_language))
         st.caption(str(exc))
         return
 
     if not meetings:
-        st.info("No saved meetings yet.")
+        st.info(get_text("no_saved_meetings_yet", ui_language))
         return
 
     for meeting_id, transcript, summary, action_items in reversed(meetings):
-        with st.expander(f"Meeting {meeting_id}"):
-            st.write("Transcript")
+        with st.expander(f"{get_text('meeting_label', ui_language)} {meeting_id}"):
+            st.write(get_text("transcript_label", ui_language))
             st.write(transcript)
-            st.write("Summary")
+            st.write(get_text("summary_label", ui_language))
             st.write(summary)
-            st.write("Action Items")
+            st.write(get_text("action_items_label", ui_language))
             st.write(action_items)
 
 
 def main():
+    initialize_state()
+
     st.set_page_config(
-        page_title="AI Multilingual Meeting Assistant",
+        page_title="ai-multilingual-meeting-assistant",
         page_icon="AI",
         layout="wide",
     )
 
-    initialize_state()
-    target_language_name, target_language_code = render_sidebar()
+    render_sidebar()
+    ui_language = st.session_state.get("ui_language", DEFAULT_UI_LANGUAGE)
     get_meetings, save_meeting = load_database()
 
-    st.title("🎤 AI Real-Time Multilingual Meeting Assistant")
+    st.title(get_text("app_title", ui_language))
 
-    st.markdown("""
-    ### About the Application
+    st.markdown(f"""
+### {get_text('about_heading', ui_language)}
 
-    AI Real-Time Multilingual Meeting Assistant helps participants communicate across language barriers during meetings.
+{get_text('about_text', ui_language)}
 
-    ### Features
+### {get_text('features_heading', ui_language)}
 
-    - 🎙️ Speech-to-Text using Whisper
-    - 🌍 Automatic Language Detection
-    - 🔄 Translation Support
-    - 📝 AI Meeting Summaries
-    - ✅ Action Item Extraction
-    - 💾 Meeting History Storage
+- {get_text('feature_speech_to_text', ui_language)}
+- {get_text('feature_language_detection', ui_language)}
+- {get_text('feature_translation_support', ui_language)}
+- {get_text('feature_ai_summaries', ui_language)}
+- {get_text('feature_action_items', ui_language)}
+- {get_text('feature_history_storage', ui_language)}
 
-    ### Supported Languages
+### {get_text('supported_heading', ui_language)}
 
-    - English (Default)
-    - Hindi
-    - Telugu
-    - Tamil
-    - Kannada
-    - Malayalam
+- {get_text('supported_english', ui_language)}
+- {get_text('supported_hindi', ui_language)}
+- {get_text('supported_telugu', ui_language)}
+    
+### {get_text('how_heading', ui_language)}
 
-    ### How It Works
+1. {get_text('step_1', ui_language)}
+2. {get_text('step_2', ui_language)}
+3. {get_text('step_3', ui_language)}
+4. {get_text('step_4', ui_language)}
+5. {get_text('step_5', ui_language)}
+6. {get_text('step_6', ui_language)}
+7. {get_text('step_7', ui_language)}
+""")
 
-    1. Upload or record meeting audio
-    2. Convert speech into text
-    3. Detect the spoken language
-    4. Translate into the selected language
-    5. Generate meeting summaries
-    6. Extract action items
-    7. Save meeting history
-    """)
-
-    #st.success(
-      #  f"Current Translation Target Language: {target_language_name}"
-    # )
-
-    render_transcript_input()
+    render_transcript_input(ui_language)
     st.divider()
-    render_language_tools(
-        target_language_name,
-        target_language_code
-    )
+    render_language_tools(ui_language)
     st.divider()
-    render_meeting_notes(save_meeting)
+    render_meeting_notes(save_meeting, ui_language)
     st.divider()
-    render_history(get_meetings)
+    render_history(get_meetings, ui_language)
 
 
     st.divider()
 
-    st.markdown("""
+    st.markdown(f"""
 ---
-### AI Real-Time Multilingual Meeting Assistant
+### {get_text('footer_heading', ui_language)}
 
-Built using:
+{get_text('built_using', ui_language)}
 
 - Streamlit
 - Whisper
@@ -407,8 +367,10 @@ Built using:
 - SQLite
 - Python
 
-Supports:
-English, Hindi, Telugu, Tamil, Kannada, Malayalam
+{get_text('supports', ui_language)}
+- {get_text('supported_english', ui_language)}
+- {get_text('supported_hindi', ui_language)}
+- {get_text('supported_telugu', ui_language)}
 """)
 
 if __name__ == "__main__":

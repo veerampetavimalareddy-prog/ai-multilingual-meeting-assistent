@@ -11,6 +11,7 @@ except ImportError:
     genai = None
 
 from ai.local_notes import extract_local_action_items
+from utils.i18n import get_text
 
 if load_dotenv is not None:
     load_dotenv()
@@ -26,19 +27,19 @@ def get_model():
     return genai.GenerativeModel("gemini-1.5-flash")
 
 
-def extract_action_items(transcript):
+def extract_action_items(transcript, language_code="en"):
     clean_transcript = transcript.strip()
 
     if not clean_transcript:
-        raise ValueError("Add transcript text before extracting action items.")
+        raise ValueError(get_text("empty_action_items_error", language_code))
 
     prompt = f"""
-    Read the transcript and extract action items.
+    {get_text("action_items_prompt_header", language_code)}
 
     Transcript:
     {clean_transcript}
 
-    Return a numbered list only.
+    {get_text("action_items_prompt_body", language_code)}
     """
 
     model = get_model()
