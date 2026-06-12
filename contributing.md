@@ -1,83 +1,142 @@
 # Contributing Guide
 
-Thank you for contributing to AI Real-Time Multilingual Meeting Assistant.
+Thank you for your interest in contributing to the AI Real-Time Multilingual Meeting Assistant.
 
-## Setup
+This document describes the development workflow, coding standards, and contribution process for the project.
 
-1. Clone the repository.
-2. Create a virtual environment.
-3. Activate the environment.
-4. Install dependencies.
+---
 
-```bash
-python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
-```
+# Project Overview
 
-On Linux or macOS, activate with:
+The AI Real-Time Multilingual Meeting Assistant enables multilingual communication through:
 
-```bash
-source venv/bin/activate
-```
+* Speech-to-text conversion
+* Language translation
+* AI-generated meeting summaries
+* Action item extraction
+* Meeting history management
 
-## Run Locally
+---
 
-```bash
+# Development Workflow
+
+## Branch Strategy
+
+Never commit directly to the main branch.
+
+Create feature branches:
+
+feature/audio-translation
+
+feature/ai-dashboard
+
+Example:
+
+git checkout -b feature/new-feature
+
+---
+
+# Commit Message Format
+
+Use meaningful commit messages.
+
+Examples:
+
+feat: add speech transcription module
+
+feat: implement translation service
+
+fix: resolve language detection bug
+
+docs: update project documentation
+
+---
+
+# Pull Request Process
+
+1. Update your branch with the latest changes.
+2. Ensure code runs successfully.
+3. Resolve all merge conflicts.
+4. Submit a Merge Request.
+5. Wait for review before merging.
+
+---
+
+# Coding Standards
+
+## Python
+
+* Follow PEP 8.
+* Use descriptive variable names.
+* Write reusable functions.
+* Add comments where necessary.
+
+Example:
+
+def translate_text(text):
+"""Translate text to target language."""
+pass
+
+---
+
+# Testing
+
+Before submitting changes:
+
+* Run the application locally.
+* Verify translation works.
+* Verify summaries are generated.
+* Verify database operations succeed.
+
+Example:
+
 streamlit run app.py
-```
 
-The app usually opens at:
+---
 
-```text
-http://localhost:8501
-```
+# Project Structure
 
-## Branching
+src/
 
-- Use a feature branch for new work.
-- Keep `main` stable.
-- Use clear commit messages, for example `Fix recorded audio transcription`.
+├── speech/
 
-## Before Committing
+├── translation/
 
-Run a quick compile check:
+├── ai/
 
-```bash
-python -m py_compile app.py speech/*.py translation/*.py ai/*.py database/*.py
-```
+├── database/
 
-Manually verify the app starts:
+└── ui/
 
-```bash
-streamlit run app.py
-```
+---
 
-Recommended feature checks:
+# Reporting Issues
 
-- Add text in the transcript box.
-- Detect language.
-- Translate the transcript.
-- Generate summary and action items.
-- Record short browser audio and transcribe it.
-- Upload a WAV file and transcribe it.
+When reporting issues include:
 
-## Environment Variables
+* Description
+* Steps to reproduce
+* Expected result
+* Actual result
+* Screenshots if applicable
 
-Optional:
+---
 
-```text
-GEMINI_API_KEY=your_api_key
-WHISPER_MODEL_NAME=tiny
-```
+# Contributors
 
-If `GEMINI_API_KEY` is not set, the app uses local fallback summary and action item extraction.
+Person 1
 
-## Pull Request Checklist
+* Speech Processing
+* Translation
+* Specifications
 
-- The app runs locally.
-- User-facing errors are clear.
-- Dependencies are added to `requirements.txt`.
-- Temporary files, local databases, cache files, and `__pycache__` files are not committed.
-- Documentation is updated when user behavior changes.
+Person 2
 
+* AI Processing
+* UI Development
+* Database
+* Deployment
+
+---
+
+Thank you for contributing.

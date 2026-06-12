@@ -1,47 +1,192 @@
-# Agents Guide
+# AGENTS.md
 
-This file gives coding agents and maintainers the project context needed to work safely in this repository.
+## Project
 
-## Project Overview
+AI Real-Time Multilingual Meeting Assistant
 
-AI Real-Time Multilingual Meeting Assistant is a Streamlit app for multilingual meeting workflows. It can accept typed transcripts, uploaded audio, or browser-recorded audio, then detect language, translate transcript text, generate meeting summaries, extract action items, and save meeting history in SQLite.
+---
 
-## Important Entry Points
+# Overview
 
-- `app.py`: Main Streamlit application and UI flow.
-- `speech/transcriber.py`: Whisper transcription logic.
-- `speech/recorder.py`: Local-machine microphone recording fallback.
-- `speech/language_detector.py`: Transcript language detection.
-- `translation/translator.py`: Transcript translation.
-- `ai/summarizer.py`: Meeting summary generation.
-- `ai/action_items.py`: Action item extraction.
-- `ai/local_notes.py`: Offline fallback notes generation.
-- `database/db.py`: SQLite persistence.
+This project uses multiple development agents (team responsibilities) to build and maintain the application.
 
-## Runtime Notes
+The application provides:
 
-- Install dependencies with `pip install -r requirements.txt`.
-- Run the app with `streamlit run app.py`.
-- Browser recording uses Streamlit `st.audio_input`.
-- WAV recordings are decoded directly in Python before being sent to Whisper.
-- Non-WAV uploads such as MP3, M4A, OGG, and FLAC may require `ffmpeg`.
-- Whisper defaults to the `tiny` model for faster local transcription. Set `WHISPER_MODEL_NAME` to use another model.
-- Gemini is optional. If `GEMINI_API_KEY` is unavailable or Gemini fails, local fallback summary/action extraction is used.
+* Speech-to-text conversion
+* Language translation
+* AI-generated summaries
+* Action item extraction
+* Meeting history management
 
-## Development Guidelines
+---
 
-- Keep changes focused on the requested feature or bug.
-- Preserve the simple module layout; avoid introducing new frameworks unless necessary.
-- Prefer clear user-facing errors in Streamlit over silent failures.
-- Do not commit generated files such as `__pycache__`, local database snapshots, or temporary audio files.
-- Test text flows with direct Python smoke tests where possible.
-- Test the app with `streamlit run app.py` before handing off UI changes.
+# Agent 1: Speech & Translation Agent
 
-## Useful Checks
+Owner: Person 1
 
-```bash
-python -m py_compile app.py speech/*.py translation/*.py ai/*.py database/*.py
-python -c "from translation.translator import translate_text; print(translate_text('Hola equipo', 'en'))"
-python -c "from speech.language_detector import detect_language; print(detect_language('Hello team'))"
-```
+Responsibilities:
 
+* Audio recording
+* Speech transcription
+* Language detection
+* Translation
+* Project specifications
+
+Managed Files:
+
+src/speech/recorder.py
+
+src/speech/transcriber.py
+
+src/speech/language_detector.py
+
+src/translation/translator.py
+
+specs/
+
+Deliverables:
+
+* Working audio pipeline
+* Accurate transcription
+* Language identification
+* Translation support
+
+---
+
+# Agent 2: AI Processing Agent
+
+Owner: Person 2
+
+Responsibilities:
+
+* Meeting summaries
+* Action item extraction
+* AI integration
+
+Managed Files:
+
+src/ai/summarizer.py
+
+src/ai/action_items.py
+
+Deliverables:
+
+* Meeting summaries
+* Action items
+* AI-generated insights
+
+---
+
+# Agent 3: UI Agent
+
+Owner: Person 2
+
+Responsibilities:
+
+* Streamlit interface
+* User experience
+* Integration of outputs
+
+Managed Files:
+
+app.py
+
+src/ui/
+
+Deliverables:
+
+* Functional dashboard
+* Responsive layout
+* User interaction flow
+
+---
+
+# Agent 4: Database Agent
+
+Owner: Person 2
+
+Responsibilities:
+
+* Database design
+* Meeting history storage
+* Data retrieval
+
+Managed Files:
+
+src/database/db.py
+
+Deliverables:
+
+* SQLite integration
+* Meeting persistence
+* Query functions
+
+---
+
+# Communication Rules
+
+Agents must:
+
+* Keep modules independent.
+* Avoid modifying another agent's files unless required.
+* Document significant changes.
+* Resolve merge conflicts before merging.
+
+---
+
+# Integration Workflow
+
+Speech Agent
+
+↓
+
+Translation Agent
+
+↓
+
+AI Agent
+
+↓
+
+UI Agent
+
+↓
+
+Database Agent
+
+↓
+
+Deployment
+
+---
+
+# Deployment Agent
+
+Owner: Person 2
+
+Responsibilities:
+
+* Streamlit deployment
+* Environment configuration
+* Dependency management
+
+Deployment Target:
+
+Streamlit Community Cloud
+
+---
+
+# Success Criteria
+
+The project is considered complete when:
+
+* Speech is transcribed successfully.
+* Translation is generated correctly.
+* AI summary is generated.
+* Action items are extracted.
+* Meeting history is stored.
+* Application is deployed successfully.
+
+---
+
+Version: 1.0

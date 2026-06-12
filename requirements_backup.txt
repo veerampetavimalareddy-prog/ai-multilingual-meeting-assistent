@@ -1,0 +1,11 @@
+streamlit
+openai-whisper
+deep-translator
+google-generativeai
+sounddevice
+scipy
+numpy
+pandas
+langdetect
+python-dotenv
+sqlalchemy

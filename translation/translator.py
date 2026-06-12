@@ -1,105 +1,51 @@
-try:
-    from deep_translator import GoogleTranslator, MyMemoryTranslator
-except ImportError:
-    GoogleTranslator = None
-    MyMemoryTranslator = None
+from dotenv import load_dotenv
+import os
+import google.generativeai as genai
 
-try:
-    from langdetect import DetectorFactory, detect
-    from langdetect.lang_detect_exception import LangDetectException
-
-    DetectorFactory.seed = 0
-except ImportError:
-    detect = None
-    LangDetectException = Exception
+load_dotenv()
+# Configure Gemini
+genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
+    
+model = genai.GenerativeModel("gemini-2.5-flash")
 
 
-SUPPORTED_TARGET_LANGUAGES = {"en", "te", "hi", "ta", "kn", "ml"}
-MYMEMORY_LANGUAGE_CODES = {
-    "en": "en-US",
-    "te": "te-IN",
-    "hi": "hi-IN",
-    "ta": "ta-IN",
-    "kn": "kn-IN",
-    "ml": "ml-IN",
-}
+def translate_text(transcript, target_language="English"):
+    """
+    Translate meeting transcript into selected language.
+    """
 
-UNICODE_LANGUAGE_RANGES = {
-    "te": ((0x0C00, 0x0C7F),),
-    "hi": ((0x0900, 0x097F),),
-    "ta": ((0x0B80, 0x0BFF),),
-    "kn": ((0x0C80, 0x0CFF),),
-    "ml": ((0x0D00, 0x0D7F),),
-}
+    prompt = f"""
+You are an expert multilingual meeting translation assistant.
 
+Your task is to translate the provided meeting transcript into the selected target language.
 
-def _detect_source_language(text):
-    if detect is not None:
-        try:
-            return detect(text)
-        except LangDetectException:
-            pass
+Rules:
+1. Preserve the original meaning and context.
+2. Maintain professional meeting terminology.
+3. Do not summarize, shorten, or omit information.
+4. Do not add explanations, notes, or commentary.
+5. Keep names, project names, company names, email addresses, URLs, and technical terms unchanged unless a standard translation exists.
+6. Return only the translated text.
+7. If the selected language is English, return the original transcript corrected for grammar and punctuation while preserving meaning.
+8. Maintain paragraph structure and formatting.
 
-    counts = {}
-    for char in text:
-        codepoint = ord(char)
-        for language_code, ranges in UNICODE_LANGUAGE_RANGES.items():
-            if any(start <= codepoint <= end for start, end in ranges):
-                counts[language_code] = counts.get(language_code, 0) + 1
+Supported Languages:
+- English
+- Hindi
+- Kannada
+- Telugu
+- Tamil
+- Malayalam
 
-    if counts:
-        return max(counts, key=counts.get)
+Target Language:
+{target_language}
 
-    return "en"
+Transcript:
+{transcript}
 
+Translated Output:
+"""
 
-def _mymemory_code(language_code):
-    return MYMEMORY_LANGUAGE_CODES.get(language_code, language_code)
+    response = model.generate_content(prompt)
 
-
-def translate_text(text, target_language="en"):
-    clean_text = text.strip()
-
-    if not clean_text:
-        raise ValueError("Add transcript text before translating.")
-
-    if target_language not in SUPPORTED_TARGET_LANGUAGES:
-        raise ValueError(f"Unsupported target language: {target_language}")
-
-    if GoogleTranslator is None and MyMemoryTranslator is None:
-        raise RuntimeError(
-            "deep-translator is not installed. Run: pip install -r requirements.txt"
-        )
-
-    if GoogleTranslator is not None:
-        try:
-            return GoogleTranslator(
-                source="auto",
-                target=target_language,
-            ).translate(clean_text)
-        except Exception:
-            pass
-
-    if MyMemoryTranslator is not None:
-        source_language = _detect_source_language(clean_text)
-
-        if source_language == target_language:
-            return clean_text
-
-        try:
-            return MyMemoryTranslator(
-                source=_mymemory_code(source_language),
-                target=_mymemory_code(target_language),
-            ).translate(clean_text)
-        except Exception as exc:
-            raise RuntimeError(
-                "Translation service failed. Check your internet connection and try again."
-            ) from exc
-
-    raise RuntimeError(
-        "Translation service failed. Check your internet connection and try again."
-    )
-
-
-if __name__ == "__main__":
-    print(translate_text("Hola equipo", "en"))
+    return response.text.strip()
