@@ -11,6 +11,7 @@ except ImportError:
     genai = None
 
 from ai.local_notes import generate_local_summary
+from utils.i18n import get_text
 
 if load_dotenv is not None:
     load_dotenv()
@@ -26,22 +27,19 @@ def get_model():
     return genai.GenerativeModel("gemini-1.5-flash")
 
 
-def generate_summary(transcript):
+def generate_summary(transcript, language_code="en"):
     clean_transcript = transcript.strip()
 
     if not clean_transcript:
-        raise ValueError("Add transcript text before generating a summary.")
+        raise ValueError(get_text("empty_transcript_error", language_code))
 
     prompt = f"""
-    Summarize the following meeting transcript.
+    {get_text("summary_prompt_header", language_code)}
 
     Transcript:
     {clean_transcript}
 
-    Provide:
-    - Key discussion points
-    - Important decisions
-    - Updates
+    {get_text("summary_prompt_body", language_code)}
     """
 
     model = get_model()

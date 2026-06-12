@@ -32,10 +32,8 @@ Rules:
 Supported Languages:
 - English
 - Hindi
-- Kannada
 - Telugu
-- Tamil
-- Malayalam
+
 
 Target Language:
 {target_language}

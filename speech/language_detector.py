@@ -12,17 +12,11 @@ LANGUAGE_MAP = {
     "en": "English",
     "te": "Telugu",
     "hi": "Hindi",
-    "ta": "Tamil",
-    "kn": "Kannada",
-    "ml": "Malayalam",
 }
 
 UNICODE_LANGUAGE_RANGES = {
     "te": ((0x0C00, 0x0C7F),),
     "hi": ((0x0900, 0x097F),),
-    "ta": ((0x0B80, 0x0BFF),),
-    "kn": ((0x0C80, 0x0CFF),),
-    "ml": ((0x0D00, 0x0D7F),),
 }
 
 

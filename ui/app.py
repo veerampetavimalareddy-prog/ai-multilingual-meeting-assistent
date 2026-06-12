@@ -20,9 +20,9 @@ transcript = st.text_area(
 
 if st.button("Generate Meeting Notes"):
 
-    summary = generate_summary(transcript)
+    summary = generate_summary(transcript, "en")
 
-    actions = extract_action_items(transcript)
+    actions = extract_action_items(transcript, "en")
 
     save_meeting(
         transcript,
