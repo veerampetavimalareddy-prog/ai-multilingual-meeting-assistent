@@ -30,3 +30,8 @@ repos:
     rev: v1.16.1
     hooks:
       - id: mypy
+      
+  - repo: https://github.com/pypa/pip-audit
+    rev: v2.9.0
+    hooks:
+      - id: pip-audit
