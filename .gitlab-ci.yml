@@ -7,20 +7,25 @@ stages:
 lint:
   stage: lint
   script:
-    - echo "Lint stage"
+    - pip install -r requirements.txt
+    - ruff check .
+    - flake8 .
+    - pylint app.py
 
 format:
   stage: format
   script:
-    - echo "Format stage"
+    - pip install -r requirements.txt
+    - ruff format --check .
 
 type_check:
   stage: type_check
   script:
-    - echo "Type check stage"
+    - pip install -r requirements.txt
+    - mypy .
 
 test:
   stage: test
   script:
     - pip install -r requirements.txt
-    - pytest --cov=.
+    - pytest --cov=. --cov-report=term-missing
