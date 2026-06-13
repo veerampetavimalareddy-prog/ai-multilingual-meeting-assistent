@@ -2,7 +2,6 @@ import sqlite3
 
 
 def create_database():
-
     conn = sqlite3.connect("meetings.db")
 
     cursor = conn.cursor()
@@ -21,7 +20,6 @@ def create_database():
 
 
 def save_meeting(transcript, summary, action_items):
-
     conn = sqlite3.connect("meetings.db")
 
     cursor = conn.cursor()
@@ -32,7 +30,7 @@ def save_meeting(transcript, summary, action_items):
         (transcript, summary, action_items)
         VALUES (?, ?, ?)
         """,
-        (transcript, summary, action_items)
+        (transcript, summary, action_items),
     )
 
     conn.commit()
@@ -40,7 +38,6 @@ def save_meeting(transcript, summary, action_items):
 
 
 def get_meetings():
-
     conn = sqlite3.connect("meetings.db")
 
     cursor = conn.cursor()

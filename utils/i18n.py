@@ -71,7 +71,7 @@ TRANSLATIONS = {
         "translating": "Translating...",
         "translation_complete": "Translation complete",
         "detect_language_button": "Detect Language",
-        "translate_button": "Translate Transcript"
+        "translate_button": "Translate Transcript",
     },
     "hi": {
         "app_title": "एआई बहुभाषी बैठक सहायक",
@@ -145,7 +145,7 @@ TRANSLATIONS = {
         "translating": "अनुवाद हो रहा है...",
         "translation_complete": "अनुवाद पूर्ण",
         "detect_language_button": "भाषा पहचानें",
-        "translate_button": "प्रतिलेख का अनुवाद करें"
+        "translate_button": "प्रतिलेख का अनुवाद करें",
     },
     "te": {
         "app_title": "AI బహుభాషా సమావేశ సహాయకుడు",
@@ -219,8 +219,8 @@ TRANSLATIONS = {
         "translating": "అనువదిస్తోంది...",
         "translation_complete": "అనువాదం పూర్తయింది",
         "detect_language_button": "భాషను గుర్తించండి",
-        "translate_button": "ట్రాన్స్క్రిప్ట్ అనువదించండి"
-    }
+        "translate_button": "ట్రాన్స్క్రిప్ట్ అనువదించండి",
+    },
 }
 
 

@@ -21,9 +21,10 @@ LANGUAGE_OPTIONS = {
     "English": "en",
     "Telugu": "te",
     "Hindi": "hi",
-    }
+}
 
 DEFAULT_UI_LANGUAGE = "en"
+
 
 def initialize_state():
     if "transcript" not in st.session_state:
@@ -116,6 +117,7 @@ def save_uploaded_audio(uploaded_file):
         audio_file.write(uploaded_file.getbuffer())
         return audio_file.name
 
+
 def render_sidebar():
     current_ui_language = st.session_state.get("ui_language", DEFAULT_UI_LANGUAGE)
 
@@ -125,9 +127,16 @@ def render_sidebar():
         get_text("select_ui_language", current_ui_language),
         ["English", "Telugu", "Hindi"],
         index=["English", "Telugu", "Hindi"].index(
-            next((name for name, code in LANGUAGE_OPTIONS.items() if code == current_ui_language), "English")
+            next(
+                (
+                    name
+                    for name, code in LANGUAGE_OPTIONS.items()
+                    if code == current_ui_language
+                ),
+                "English",
+            )
         ),
-        key="language_selector"
+        key="language_selector",
     )
 
     language_map = {
@@ -142,14 +151,16 @@ def render_sidebar():
 
     return ui_language_choice, language_map[ui_language_choice]
 
-def render_transcript_input(ui_language):
 
+def render_transcript_input(ui_language):
     st.subheader(get_text("transcript", ui_language))
-    input_tab, upload_tab, record_tab = st.tabs([
-        get_text("text_tab", ui_language),
-        get_text("upload_audio", ui_language),
-        get_text("record_audio", ui_language)
-    ])
+    input_tab, upload_tab, record_tab = st.tabs(
+        [
+            get_text("text_tab", ui_language),
+            get_text("upload_audio", ui_language),
+            get_text("record_audio", ui_language),
+        ]
+    )
 
     # ---------------- TEXT TAB ----------------
     with input_tab:
@@ -167,7 +178,10 @@ def render_transcript_input(ui_language):
             type=["wav", "mp3", "m4a", "ogg", "flac"],
         )
 
-        if st.button(get_text("transcribe_uploaded_audio", ui_language), disabled=uploaded_file is None):
+        if st.button(
+            get_text("transcribe_uploaded_audio", ui_language),
+            disabled=uploaded_file is None,
+        ):
             try:
                 transcribe_audio = get_transcriber()
                 audio_path = save_uploaded_audio(uploaded_file)
@@ -182,7 +196,6 @@ def render_transcript_input(ui_language):
 
     # ---------------- RECORD TAB ----------------
     with record_tab:
-
         recorded_audio = None
 
         if hasattr(st, "audio_input"):
@@ -190,7 +203,10 @@ def render_transcript_input(ui_language):
         else:
             st.info(get_text("upgrade_streamlit_for_recording", ui_language))
 
-        if st.button(get_text("transcribe_recording", ui_language), disabled=recorded_audio is None):
+        if st.button(
+            get_text("transcribe_recording", ui_language),
+            disabled=recorded_audio is None,
+        ):
             try:
                 transcribe_audio = get_transcriber()
                 audio_path = save_uploaded_audio(recorded_audio)
@@ -207,8 +223,7 @@ def render_transcript_input(ui_language):
     st.divider()
 
     duration = st.slider(
-        get_text("local_recording_duration", ui_language),
-        5, 60, 10, 5
+        get_text("local_recording_duration", ui_language), 5, 60, 10, 5
     )
 
     if st.button(get_text("record_locally_and_transcribe", ui_language)):
@@ -231,15 +246,21 @@ def render_transcript_input(ui_language):
 def render_meeting_notes(save_meeting, ui_language):
     st.subheader(get_text("summary", ui_language))
 
-    if st.button(get_text("generate_summary_action_items", ui_language), type="primary"):
+    if st.button(
+        get_text("generate_summary_action_items", ui_language), type="primary"
+    ):
         if not st.session_state.transcript.strip():
             st.error(get_text("add_transcript_first", ui_language))
         else:
             try:
                 generate_summary, extract_action_items = get_ai_functions()
                 with st.spinner(get_text("generating_meeting_notes", ui_language)):
-                    st.session_state.summary = generate_summary(st.session_state.transcript, ui_language)
-                    st.session_state.action_items = extract_action_items(st.session_state.transcript, ui_language)
+                    st.session_state.summary = generate_summary(
+                        st.session_state.transcript, ui_language
+                    )
+                    st.session_state.action_items = extract_action_items(
+                        st.session_state.transcript, ui_language
+                    )
 
                 if save_meeting is not None:
                     save_meeting(
@@ -332,7 +353,6 @@ def main():
 - {get_text('supported_english', ui_language)}
 - {get_text('supported_hindi', ui_language)}
 - {get_text('supported_telugu', ui_language)}
-    
 ### {get_text('how_heading', ui_language)}
 
 1. {get_text('step_1', ui_language)}
@@ -351,7 +371,6 @@ def main():
     render_meeting_notes(save_meeting, ui_language)
     st.divider()
     render_history(get_meetings, ui_language)
-
 
     st.divider()
 
@@ -372,6 +391,7 @@ def main():
 - {get_text('supported_hindi', ui_language)}
 - {get_text('supported_telugu', ui_language)}
 """)
+
 
 if __name__ == "__main__":
     main()

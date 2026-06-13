@@ -25,7 +25,11 @@ def generate_local_summary(transcript):
     decisions = [
         sentence
         for sentence in sentences
-        if re.search(r"\b(decided|agreed|approved|confirmed|finalized)\b", sentence, re.IGNORECASE)
+        if re.search(
+            r"\b(decided|agreed|approved|confirmed|finalized)\b",
+            sentence,
+            re.IGNORECASE,
+        )
     ]
 
     lines = ["Key discussion points:"]
@@ -41,7 +45,9 @@ def generate_local_summary(transcript):
 
 def extract_local_action_items(transcript):
     sentences = split_sentences(transcript)
-    action_items = [sentence for sentence in sentences if ACTION_PATTERNS.search(sentence)]
+    action_items = [
+        sentence for sentence in sentences if ACTION_PATTERNS.search(sentence)
+    ]
 
     if not action_items:
         return "1. No clear action items found."
