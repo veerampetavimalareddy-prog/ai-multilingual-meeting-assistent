@@ -335,33 +335,33 @@ def main():
     st.title(get_text("app_title", ui_language))
 
     st.markdown(f"""
-### {get_text('about_heading', ui_language)}
+### {get_text("about_heading", ui_language)}
 
-{get_text('about_text', ui_language)}
+{get_text("about_text", ui_language)}
 
-### {get_text('features_heading', ui_language)}
+### {get_text("features_heading", ui_language)}
 
-- {get_text('feature_speech_to_text', ui_language)}
-- {get_text('feature_language_detection', ui_language)}
-- {get_text('feature_translation_support', ui_language)}
-- {get_text('feature_ai_summaries', ui_language)}
-- {get_text('feature_action_items', ui_language)}
-- {get_text('feature_history_storage', ui_language)}
+- {get_text("feature_speech_to_text", ui_language)}
+- {get_text("feature_language_detection", ui_language)}
+- {get_text("feature_translation_support", ui_language)}
+- {get_text("feature_ai_summaries", ui_language)}
+- {get_text("feature_action_items", ui_language)}
+- {get_text("feature_history_storage", ui_language)}
 
-### {get_text('supported_heading', ui_language)}
+### {get_text("supported_heading", ui_language)}
 
-- {get_text('supported_english', ui_language)}
-- {get_text('supported_hindi', ui_language)}
-- {get_text('supported_telugu', ui_language)}
-### {get_text('how_heading', ui_language)}
+- {get_text("supported_english", ui_language)}
+- {get_text("supported_hindi", ui_language)}
+- {get_text("supported_telugu", ui_language)}
+### {get_text("how_heading", ui_language)}
 
-1. {get_text('step_1', ui_language)}
-2. {get_text('step_2', ui_language)}
-3. {get_text('step_3', ui_language)}
-4. {get_text('step_4', ui_language)}
-5. {get_text('step_5', ui_language)}
-6. {get_text('step_6', ui_language)}
-7. {get_text('step_7', ui_language)}
+1. {get_text("step_1", ui_language)}
+2. {get_text("step_2", ui_language)}
+3. {get_text("step_3", ui_language)}
+4. {get_text("step_4", ui_language)}
+5. {get_text("step_5", ui_language)}
+6. {get_text("step_6", ui_language)}
+7. {get_text("step_7", ui_language)}
 """)
 
     render_transcript_input(ui_language)
@@ -376,9 +376,9 @@ def main():
 
     st.markdown(f"""
 ---
-### {get_text('footer_heading', ui_language)}
+### {get_text("footer_heading", ui_language)}
 
-{get_text('built_using', ui_language)}
+{get_text("built_using", ui_language)}
 
 - Streamlit
 - Whisper
@@ -386,10 +386,10 @@ def main():
 - SQLite
 - Python
 
-{get_text('supports', ui_language)}
-- {get_text('supported_english', ui_language)}
-- {get_text('supported_hindi', ui_language)}
-- {get_text('supported_telugu', ui_language)}
+{get_text("supports", ui_language)}
+- {get_text("supported_english", ui_language)}
+- {get_text("supported_hindi", ui_language)}
+- {get_text("supported_telugu", ui_language)}
 """)
 
 
