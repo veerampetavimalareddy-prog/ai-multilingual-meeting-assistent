@@ -53,4 +53,7 @@ coverage:
   stage: test
   script:
     - pip install -r requirements.txt
-    - pytest --cov=. --cov-report=xml --cov-report=term
+    - pytest --cov=. --cov-report=xml:coverage.xml --cov-report=term
+  artifacts:
+    reports:
+      cobertura: coverage.xml
