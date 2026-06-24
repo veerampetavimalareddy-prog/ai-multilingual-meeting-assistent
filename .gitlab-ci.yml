@@ -54,3 +54,8 @@ coverage:
   script:
     - pip install -r requirements.txt
     - pytest --cov=. --cov-report=xml --cov-report=term
+artifacts:
+  reports:
+  coverage_report:
+  coverage_format: cobertura
+  path: coverage.xml
