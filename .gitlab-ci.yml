@@ -1,4 +1,9 @@
 image: python:3.11
+
+default:
+  tags:
+    - vimala-local-runner
+
 stages:
   - lint
   - format
