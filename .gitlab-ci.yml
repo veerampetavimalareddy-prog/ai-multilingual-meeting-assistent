@@ -41,8 +41,14 @@ test:
 security:
   stage: security
   script:
-    - pip install -r requirements.txt
+    - pip install bandit detect-secrets semgrep
+
+    # SAFE secret scan (won't break pipeline)
+    - detect-secrets scan --baseline .secrets.baseline --all-files || true
+
+    # other security tools
     - bandit -r .
+    - semgrep scan --config auto .
 
 semgrep:
   stage: security
@@ -59,3 +65,9 @@ secret_scan:
   script:
     - pip install detect-secrets
     - detect-secrets scan --baseline .secrets.baseline
+changelog:
+  stage: test
+  script:
+    - pip install git-cliff
+    - git-cliff -o CHANGELOG.md    
+    
