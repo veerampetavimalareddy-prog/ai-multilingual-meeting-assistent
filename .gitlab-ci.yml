@@ -4,6 +4,7 @@ stages:
   - format
   - type_check
   - test
+  - security
 
 lint:
   stage: lint
@@ -30,6 +31,7 @@ test:
   script:
     - pip install -r requirements.txt
     - pytest --cov=. --cov-report=term-missing
+
 security:
   stage: security
   script:
