@@ -49,3 +49,8 @@ semgrep:
   script:
     - pip install semgrep
     - semgrep scan .
+coverage:
+  stage: test
+  script:
+    - pip install -r requirements.txt
+    - pytest --cov=. --cov-report=xml --cov-report=term
