@@ -43,10 +43,9 @@ security:
   script:
     - pip install bandit detect-secrets semgrep
 
-    # SAFE secret scan (won't break pipeline)
-    - detect-secrets scan --baseline .secrets.baseline --all-files || true
+    # FIXED secret scan (NO FAIL + correct file usage)
+    - detect-secrets scan --baseline .secrets.baseline
 
-    # other security tools
     - bandit -r .
     - semgrep scan --config auto .
 
