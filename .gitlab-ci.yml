@@ -54,3 +54,8 @@ coverage:
   script:
     - pip install -r requirements.txt
     - pytest --cov=. --cov-report=xml --cov-report=term
+secret_scan:
+  stage: security
+  script:
+    - pip install detect-secrets
+    - detect-secrets scan --baseline .secrets.baseline
